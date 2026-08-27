@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { Company } from "../../types";
 import { Input } from "../ui/Input";
 import { Button } from "../ui/Button";
@@ -8,10 +8,19 @@ type Props = {
   value: string;
   onChange: (companyId: string) => void;
   onCreate: (name: string) => void;
+  draftName: string;
+  onDraftNameChange: (name: string) => void;
 };
 
-export function CompanyPicker({ companies, value, onChange, onCreate }: Props) {
-  const [query, setQuery] = useState("");
+export function CompanyPicker({
+  companies,
+  value,
+  onChange,
+  onCreate,
+  draftName,
+  onDraftNameChange,
+}: Props) {
+  const query = draftName;
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return companies.slice(0, 8);
@@ -27,7 +36,7 @@ export function CompanyPicker({ companies, value, onChange, onCreate }: Props) {
         placeholder="Search or create…"
         value={query || companies.find((c) => c.id === value)?.name || ""}
         onChange={(event) => {
-          setQuery(event.target.value);
+          onDraftNameChange(event.target.value);
           onChange("");
         }}
       />
@@ -38,7 +47,7 @@ export function CompanyPicker({ companies, value, onChange, onCreate }: Props) {
             type="button"
             onClick={() => {
               onChange(company.id);
-              setQuery("");
+              onDraftNameChange("");
             }}
             className={`flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-[13px] hover:bg-white/[0.04] ${value === company.id ? "bg-white/[0.06] text-ink" : "text-muted"}`}
           >

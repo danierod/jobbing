@@ -149,3 +149,37 @@ describe("OfferService", () => {
     });
   });
 });
+
+describe("ApplicationService company reuse", () => {
+  let ds: DataSource;
+
+  beforeEach(async () => {
+    ds = await memoryDb();
+  });
+
+  afterEach(async () => {
+    await ds.destroy();
+  });
+
+  it("finds or creates a company by name without duplicating", async () => {
+    const companies = new CompanyService(ds);
+    const apps = new ApplicationService(ds, companies);
+    const first = await apps.create({
+      companyName: "Acme Robotics",
+      companyWebsite: "https://acme.test",
+      roleTitle: "Staff Engineer",
+      status: "applied",
+    });
+    const second = await apps.create({
+      companyName: " acme robotics ",
+      roleTitle: "Senior Engineer",
+      status: "wishlist",
+    });
+
+    expect(first.companyId).toBe(second.companyId);
+    expect(first.company.name).toBe("Acme Robotics");
+    expect(first.company.website).toBe("https://acme.test");
+    const listed = await companies.list();
+    expect(listed).toHaveLength(1);
+  });
+});

@@ -17,6 +17,8 @@ import { CompanyService } from "./CompanyService";
 export type ApplicationInput = {
   companyId?: unknown;
   company?: unknown;
+  companyName?: unknown;
+  companyWebsite?: unknown;
   roleTitle?: unknown;
   status?: unknown;
   jobUrl?: unknown;
@@ -284,11 +286,30 @@ export class ApplicationService {
       await this.companies.getById(input.companyId);
       return input.companyId;
     }
-    if (input.company && typeof input.company === "object") {
-      const created = await this.companies.create(input.company as Record<string, unknown>);
-      return created.id;
+
+    const nested = isRecord(input.company) ? input.company : null;
+    const companyName =
+      typeof input.companyName === "string"
+        ? input.companyName
+        : nested && typeof nested.name === "string"
+          ? nested.name
+          : undefined;
+
+    if (typeof companyName === "string" && companyName.trim()) {
+      const website = optionalString(input.companyWebsite) ?? (nested ? optionalString(nested.website) : undefined);
+      const location = nested ? optionalString(nested.location) : undefined;
+      const company = await this.companies.findOrCreateByName(companyName, {
+        website,
+        location,
+      });
+      return company.id;
     }
+
     if (fallback) return fallback;
     throw new HttpError(400, "companyId or company is required");
   }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }

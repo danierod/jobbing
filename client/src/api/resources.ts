@@ -7,6 +7,7 @@ import type {
   CreateApplicationInput,
   Interview,
   InterviewPhase,
+  JobImportResult,
   Note,
   OfferComparison,
   PrepTemplate,
@@ -57,4 +58,8 @@ export const prepApi = {
 export const offersApi = {
   list: () => api.get<OfferComparison[]>("/offers"),
   remove: (id: string) => api.delete(`/offers/${id}`),
+};
+
+export const jobsApi = {
+  importUrl: (url: string) => api.post<JobImportResult>("/jobs/import", { url }),
 };

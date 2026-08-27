@@ -43,6 +43,26 @@ export class CompanyService {
     return company;
   }
 
+  async findByName(name: string) {
+    const needle = name.trim().toLowerCase();
+    if (!needle) return null;
+    const companies = await this.repo.find();
+    return companies.find((company) => company.name.trim().toLowerCase() === needle) ?? null;
+  }
+
+  async findOrCreateByName(
+    name: string,
+    extras: { website?: string | null; location?: string | null } = {},
+  ) {
+    const existing = await this.findByName(name);
+    if (existing) return existing;
+    return this.create({
+      name,
+      website: extras.website ?? undefined,
+      location: extras.location ?? undefined,
+    });
+  }
+
   async create(input: CompanyInput) {
     const company = this.repo.create(this.parse(input, true));
     return this.repo.save(company);

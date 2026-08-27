@@ -181,6 +181,8 @@ export type Application = {
 export type CreateApplicationInput = {
   companyId?: string;
   company?: Partial<Pick<Company, "name" | "website" | "location" | "industry" | "description" | "accentColor">>;
+  companyName?: string;
+  companyWebsite?: string;
   roleTitle: string;
   status: ApplicationStatus;
   jobUrl?: string;
@@ -189,4 +191,16 @@ export type CreateApplicationInput = {
   nextInterviewAt?: string | null;
   nextInterviewPhase?: InterviewPhase | null;
   description?: string;
+};
+
+export type JobImportResult = {
+  source: "linkedin" | "generic";
+  jobUrl: string;
+  roleTitle: string | null;
+  companyName: string | null;
+  companyWebsite: string | null;
+  location: string | null;
+  workMode: WorkMode | null;
+  description: string | null;
+  confidence: "high" | "medium" | "low";
 };

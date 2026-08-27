@@ -12,6 +12,8 @@ import { applicationRoutes } from "./routes/applications";
 import { interviewRoutes } from "./routes/interviews";
 import { prepTemplateRoutes } from "./routes/prep-templates";
 import { offerRoutes } from "./routes/offers";
+import { jobRoutes } from "./routes/jobs";
+import { JobImporterService } from "./services/jobImport/JobImporterService";
 import { errorHandler } from "./http/errors";
 
 export function createApp(ds: DataSource) {
@@ -21,6 +23,7 @@ export function createApp(ds: DataSource) {
   const notes = new NoteService(ds, applications);
   const prep = new PrepService(ds, applications);
   const offers = new OfferService(ds, applications);
+  const jobs = new JobImporterService();
 
   const app = express();
   app.use(
@@ -35,6 +38,7 @@ export function createApp(ds: DataSource) {
   });
 
   app.use("/api/companies", companyRoutes(companies));
+  app.use("/api/jobs", jobRoutes(jobs));
   app.use(
     "/api/applications",
     applicationRoutes({ applications, interviews, notes, prep, offers }),
